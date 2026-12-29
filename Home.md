@@ -19,6 +19,7 @@ updated: 2026-07-10
 
 ```dataviewjs
 const pages = dv.pages()
+  .where(p => /^(Knowledge|Inbox|Reading Candidates)\//.test(p.file.path))
   .where(p => p.file.path !== dv.current().file.path)
   .where(p => !p.file.path.includes("模板/"))
   .where(p => !p.file.path.includes(".trash/"));
@@ -44,7 +45,7 @@ const recent = pages.where(p => {
   const activityDate = pageActivityDate(p);
   return activityDate && activityDate.getTime() >= weekAgo;
 }).length;
-const openTasks = dv.pages().file.tasks.where(t => !t.completed).length;
+const openTasks = pages.file.tasks.where(t => !t.completed).length;
 const active = inbox + seed + growing + evergreen;
 const health = active === 0 ? 0 : Math.round((evergreen / active) * 100);
 const today = new Date().toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "long" });
@@ -56,7 +57,7 @@ shell.innerHTML = `
     <div class="cc-hero-main">
       <div class="cc-kicker">KNOWLEDGE OS / ${today}</div>
       <div class="cc-hero-title">今日重点：处理新输入</div>
-      <div class="cc-hero-subtitle">当前系统处于「${systemState}」状态。优先查看定时任务生成的最新文档，再处理其中的待读、深读和入库动作。</div>
+      <div class="cc-hero-subtitle">当前系统处于「${systemState}」状态。优先查看自己记录的最新阅读候选，再手动完成待读、深读和入库。</div>
       <div class="cc-hero-readout">
         <span>${pages.length}<small>笔记</small></span>
         <span>${recent}<small>本周入库</small></span>
@@ -323,7 +324,7 @@ const renderInput = async () => {
         </div>
       </article>
     </section>
-  ` : `<section class="cc-input-card"><div class="cc-empty-row">暂无定时任务生成文档</div></section>`;
+  ` : `<section class="cc-input-card"><div class="cc-empty-row">暂无阅读候选，请在 Reading Candidates 中创建清单。</div></section>`;
 
   input.querySelectorAll(".cc-candidate-done").forEach(button => {
     button.addEventListener("click", async event => {
