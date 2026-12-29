@@ -13,7 +13,6 @@
 !.obsidian/plugins/heatmap-calendar/**
 !.obsidian/plugins/homepage/**
 !.obsidian/plugins/obsidian-minimal-settings/**
-!.obsidian/plugins/obsidian-style-settings/**
 
 # Keep personal vault content out of this public template.
 Journal/
@@ -22,3 +21,9 @@ Private/
 attachments/
 Attachments/
 media-lib/
+
+# Local workbench user state and generated release artifacts
+.workbench/
+dist/
+__pycache__/
+*.pyc

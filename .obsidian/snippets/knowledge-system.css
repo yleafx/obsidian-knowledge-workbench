@@ -1243,7 +1243,7 @@ body.theme-dark {
   background: color-mix(in srgb, var(--background-primary) 82%, transparent);
 }
 
-.markdown-preview-view.neo-dashboard .cc-candidate-done {
+.markdown-preview-view.neo-dashboard .cc-candidate-index {
   display: inline-flex;
   width: 22px;
   height: 22px;
@@ -1257,14 +1257,8 @@ body.theme-dark {
   font-size: 0.78em;
   font-weight: 820;
   line-height: 1;
-  cursor: pointer;
 }
 
-.markdown-preview-view.neo-dashboard .cc-candidate-done:hover {
-  background: color-mix(in srgb, var(--ks-green) 20%, var(--background-primary));
-  color: var(--ks-green-deep);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ks-green) 14%, transparent);
-}
 
 .markdown-preview-view.neo-dashboard .cc-candidate-row > div {
   color: var(--text-normal);

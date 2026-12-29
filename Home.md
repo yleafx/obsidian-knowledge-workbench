@@ -13,12 +13,13 @@ updated: 2026-07-10
 
 # Obsidian 工作台
 
-> 先处理最新输入，再把真正值得留下的内容推进到长期知识库。
+> 以 AI 为主要入口，查看知识积累与生命周期；收录、整理和维护通过 AI 完成。首次使用请对 AI 说「帮我初始化知识工作台」。
 
 ## 系统概览
 
 ```dataviewjs
 const pages = dv.pages()
+  .where(p => /^(Knowledge|Inbox|Reading Candidates)\//.test(p.file.path))
   .where(p => p.file.path !== dv.current().file.path)
   .where(p => !p.file.path.includes("模板/"))
   .where(p => !p.file.path.includes(".trash/"));
@@ -44,7 +45,7 @@ const recent = pages.where(p => {
   const activityDate = pageActivityDate(p);
   return activityDate && activityDate.getTime() >= weekAgo;
 }).length;
-const openTasks = dv.pages().file.tasks.where(t => !t.completed).length;
+const openTasks = pages.file.tasks.where(t => !t.completed).length;
 const active = inbox + seed + growing + evergreen;
 const health = active === 0 ? 0 : Math.round((evergreen / active) * 100);
 const today = new Date().toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "long" });
@@ -55,8 +56,8 @@ shell.innerHTML = `
   <section class="cc-hero">
     <div class="cc-hero-main">
       <div class="cc-kicker">KNOWLEDGE OS / ${today}</div>
-      <div class="cc-hero-title">今日重点：处理新输入</div>
-      <div class="cc-hero-subtitle">当前系统处于「${systemState}」状态。优先查看定时任务生成的最新文档，再处理其中的待读、深读和入库动作。</div>
+      <div class="cc-hero-title">知识与进度总览</div>
+      <div class="cc-hero-subtitle">当前系统处于「${systemState}」状态。此处只展示知识生命周期与近期阅读候选；请通过 AI 检索、整理和收录。</div>
       <div class="cc-hero-readout">
         <span>${pages.length}<small>笔记</small></span>
         <span>${recent}<small>本周入库</small></span>
@@ -181,6 +182,8 @@ if (heatmapMount && typeof window.renderHeatmapCalendar === "function") {
 - [[Knowledge/Evergreen/Evergreen 指南|Evergreen 知识]]
 - [[模板/知识笔记|知识笔记模板]]
 - [[工作台使用指南|工作台使用指南]]
+- [[docs/getting-started|初始化工作台]]
+- [[docs/sync|同步与云端使用]]
 
 ## 今日输入
 
@@ -281,7 +284,7 @@ const renderInput = async () => {
 
   const candidateRows = visibleCandidates.map((candidate, index) => `
     <li class="cc-candidate-row">
-      <button class="cc-candidate-done" type="button" data-line="${candidate.lineIndex}" aria-label="标记完成">${index + 1}</button>
+      <span class="cc-candidate-index" aria-hidden="true">${index + 1}</span>
       <div>${externalLink(candidate.url, candidate.title)}</div>
     </li>
   `).join("");
@@ -297,7 +300,7 @@ const renderInput = async () => {
           <span>${escapeHtml(latestDoc.status ?? "inbox")}</span>
           <span>${visibleCandidates.length} 项待处理</span>
         </div>
-        <div class="cc-input-copy">候选标题可直接打开对应网页；需要批量勾选、补充或入库时，再打开来源清单统一处理。</div>
+        <div class="cc-input-copy">候选标题可直接打开对应网页；整理、完成标记和入库请通过 AI。</div>
         <div class="cc-input-actions">${internalLink(latestDoc.file.path, "打开候选清单")}</div>
         ${previousDoc ? `
           <div class="cc-previous-input">
@@ -323,29 +326,9 @@ const renderInput = async () => {
         </div>
       </article>
     </section>
-  ` : `<section class="cc-input-card"><div class="cc-empty-row">暂无定时任务生成文档</div></section>`;
+  ` : `<section class="cc-input-card"><div class="cc-empty-row">暂无阅读候选</div></section>`;
 
-  input.querySelectorAll(".cc-candidate-done").forEach(button => {
-    button.addEventListener("click", async event => {
-      event.preventDefault();
-      event.stopPropagation();
 
-      const lineIndex = Number(button.dataset.line);
-      if (!latestDoc || Number.isNaN(lineIndex) || lineIndex < 0) return;
-
-      const file = app.vault.getAbstractFileByPath(latestDoc.file.path);
-      if (!file) return;
-
-      const currentText = await app.vault.read(file);
-      const lines = currentText.split("\n");
-      if (!lines[lineIndex]) return;
-      if (!/^- \[ \] /.test(lines[lineIndex])) return;
-
-      lines[lineIndex] = lines[lineIndex].replace(/^- \[ \] /, "- [x] ");
-      await app.vault.modify(file, lines.join("\n"));
-      await renderInput();
-    });
-  });
 };
 
 renderInput();
@@ -380,6 +363,7 @@ const pageActivityTime = page => {
 };
 
 const allPages = dv.pages()
+  .where(p => /^(Knowledge|Inbox|Reading Candidates)\//.test(p.file.path))
   .where(p => p.file.path !== dv.current().file.path)
   .where(p => !p.file.path.includes("模板/"))
   .where(p => !p.file.path.includes(".trash/"));
